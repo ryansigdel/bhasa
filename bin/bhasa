@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# I compile the Java interpreter (if needed) and run Bhasa so you can use
+# `./bin/bhasa script.bhasa` without typing javac/java classpaths yourself.
+# I resolve my real path so symlinks (e.g. ~/.local/bin/bhasa) still find the repo.
+set -euo pipefail
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+  cat <<'EOF'
+Bhasa — interpreter launcher
+
+Usage:
+  bhasa                 Interactive REPL
+  bhasa script.bhasa    Run a program
+  bhasa --help          Show this help
+
+Needs: JDK on PATH (both `java` and `javac`).
+
+First-time global command (any terminal):
+  cd /path/to/Bhasa && ./install.sh && source ~/.zshrc && source ~/.zprofile
+EOF
+  exit 0
+fi
+
+script_path="${BASH_SOURCE[0]}"
+if command -v realpath >/dev/null 2>&1; then
+  script_path="$(realpath "$script_path")"
+elif command -v python3 >/dev/null 2>&1; then
+  script_path="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$script_path")"
+else
+  echo "bhasa: install 'realpath' or 'python3' so this script can resolve its path." >&2
+  exit 1
+fi
+
+ROOT="$(cd "$(dirname "$script_path")/.." && pwd)"
+cd "$ROOT"
+
+SRC_GLOB="com/fisk/bhasa/*.java"
+MAIN_CLASS="com.fisk.bhasa.Bhasa"
+
+needs_compile() {
+  local marker="com/fisk/bhasa/Bhasa.class"
+  [[ ! -f "$marker" ]] && return 0
+  # Recompile when any source is newer than the entrypoint class.
+  find com/fisk/bhasa -name '*.java' -newer "$marker" 2>/dev/null | grep -q . && return 0
+  return 1
+}
+
+if needs_compile; then
+  javac $SRC_GLOB
+fi
+
+exec java -cp "$ROOT" "$MAIN_CLASS" "$@"

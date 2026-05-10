@@ -1,0 +1,33 @@
+// Function that multiplies two numbers
+fun multiply(a, b) {
+  return a * b;
+}
+
+print "multiply(6, 3) = " + multiply(6, 3);
+
+
+// Simple loop example
+var i = 5;
+while (i > 0) {
+  print "loop i = " + i;
+  i = i - 1;
+}
+
+// Recursive function example: Fibonacci
+fun fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+print "fibonacci(6) = " + fibonacci(6);
+
+// Function returning a function that adds a fixed value
+fun makeAdder(x) {
+  fun add(y) {
+    return x + y;
+  }
+  return add;
+}
+
+var add20 = makeAdder(20);
+print "add20(5) = " + add20(5);

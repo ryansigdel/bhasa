@@ -1,0 +1,6 @@
+# Java bytecode (interpreter build output)
+com/**/*.class
+
+# IDE files
+.idea/
+*.iml
